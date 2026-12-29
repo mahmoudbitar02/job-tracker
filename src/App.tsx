@@ -1,12 +1,12 @@
+import { RouterProvider } from "react-router-dom";
 import "./App.css";
-import { Button } from "./components/ui/button";
+import { router } from "./routes/Router";
 
 function App() {
   return (
-    <div className="text-xl  w-full">
-      <h1>Hallo</h1>
-      <Button>Hallo</Button>
-    </div>
+    <>
+      <RouterProvider router={router} />
+    </>
   );
 }
 
