@@ -1,27 +1,34 @@
 import { useAuthContext } from "@/context/AuthContext";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "../ui/label";
-import { Input } from "../ui/input";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { useNavigate } from "react-router-dom";
+import type { AuthError } from "@supabase/supabase-js";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 
 function Login() {
   const { login } = useAuthContext();
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
-  const [loading, setLoading] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [error, setError] = useState<AuthError | null>(null);
+  const navigate = useNavigate();
 
-  function handleSubmitLogin() {
+  async function handleSubmitLogin(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    setIsSubmitting(true);
+
+    const { error } = await login(email, password);
+
+    if (error) {
+      setError(error);
+    } else {
+      navigate("/dashboard");
+    }
     setIsSubmitting(false);
-    setLoading(true);
-
-    login(email, password);
-    console.log("test");
-  }
-
-  if (loading) {
-    return <div className="bg-red-600 text-7xl ">loading...</div>;
   }
 
   return (
@@ -33,7 +40,7 @@ function Login() {
           <CardAction>{/* <Button variant="link">Sign Up</Button> */}</CardAction>
         </CardHeader>
         <CardContent>
-          <form>
+          <form onSubmit={handleSubmitLogin}>
             <div className="flex flex-col gap-6">
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
@@ -58,13 +65,13 @@ function Login() {
                 <Input value={password} onChange={(e) => setPassword(e.target.value)} id="password" type="password" required />
               </div>
             </div>
+            {error && <p>{error.message}</p>}
+
+            <Button type="submit" disabled={isSubmitting} className="mt-4 w-full">
+              Login
+            </Button>
           </form>
         </CardContent>
-        <CardFooter className="flex-col gap-2">
-          <Button type="submit" onClick={handleSubmitLogin} disabled={!isSubmitting} className="w-full">
-            Login
-          </Button>
-        </CardFooter>
       </Card>
     </div>
   );
